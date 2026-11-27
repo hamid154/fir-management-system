@@ -1,0 +1,18 @@
+# FIR Management System - Dockerfile for Vercel (Container)
+# Vercel has no first-party .NET runtime. This file is the supported way:
+# Vercel builds this image, stores it in Vercel Container Registry and
+# serves it as a Function on Fluid compute. The app must listen on $PORT.
+# Multi-stage build: SDK builds, ASP.NET runtime image runs.
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY FIRManagementSystem/FIRManagementSystem.csproj FIRManagementSystem/
+RUN dotnet restore FIRManagementSystem/FIRManagementSystem.csproj
+COPY . .
+RUN dotnet publish FIRManagementSystem/FIRManagementSystem.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/publish .
+# Vercel injects $PORT (default 80). Listen on it, or fall back to 8080.
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENTRYPOINT ["sh", "-c", "ASPNETCORE_URLS=http://+:${PORT:-8080} exec dotnet FIRManagementSystem.dll"]

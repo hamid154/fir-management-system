@@ -1,0 +1,72 @@
+@model List<FIR>
+@{
+    ViewData["Title"] = "Officer Console";
+    var stations = (List<PoliceStation>)ViewBag.Stations;
+}
+<div class="page-head mb-3 fade-up">
+    <div>
+        <h2><i class="fa-solid fa-user-shield text-warning"></i> Officer Console</h2>
+        <p class="page-sub">Assign officers, update statuses and keep every case moving.</p>
+    </div>
+</div>
+
+<form method="get" class="filter-card p-3 mb-3 fade-up" style="--d:.08s">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All statuses</option>
+                @foreach (var s in new[] { "registered", "investigation", "chargesheet", "closed" })
+                {
+                    <option value="@s" selected="@(ViewBag.Status == s ? "selected" : null)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="station" class="form-select">
+                <option value="">All stations</option>
+                @foreach (var st in stations)
+                {
+                    <option value="@st.Name" selected="@(ViewBag.Station == st.Name ? "selected" : null)">@st.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search FIR no., crime, complainant..." />
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-navy w-100">Filter</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info fade-up" style="--d:.12s"><i class="fa-solid fa-circle-info"></i> No FIR found.</div>
+}
+else
+{
+    <div class="card p-3 table-card fade-up" style="--d:.12s">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>FIR No.</th><th>Complainant</th><th>Crime</th><th>Station</th><th>Officer</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var f in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@f.FIRNumber</td>
+                            <td>@f.ComplainantName</td>
+                            <td>@f.CrimeType</td>
+                            <td>@f.StationName</td>
+                            <td>@(string.IsNullOrWhiteSpace(f.AssignedOfficer) ? "—" : f.AssignedOfficer)</td>
+                            <td><span class="badge badge-@f.Status">@f.Status</span></td>
+                            <td class="text-nowrap">
+                                <a asp-action="Update" asp-route-id="@f.Id" class="btn btn-sm btn-navy">Update</a>
+                                <a asp-controller="FIRs" asp-action="Details" asp-route-id="@f.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

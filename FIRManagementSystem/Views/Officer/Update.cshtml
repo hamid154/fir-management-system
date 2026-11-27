@@ -1,0 +1,152 @@
+@model FirUpdateVm
+@{
+    ViewData["Title"] = "Update FIR";
+    var fir = (FIR)ViewBag.Fir;
+    var statuses = (string[])ViewBag.Statuses;
+    var officers = (List<PoliceOfficer>)ViewBag.Officers;
+    var timeline = (List<FIRStatusHistory>)ViewBag.Timeline;
+    var investigation = (Investigation?)ViewBag.Investigation;
+    var suspects = (List<Suspect>)ViewBag.Suspects;
+    var witnesses = (List<Witness>)ViewBag.Witnesses;
+}
+<h2 class="mb-3">Update FIR @fir.FIRNumber</h2>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <form asp-action="Update" method="post">
+                <input type="hidden" asp-for="FirId" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                <div class="mb-3">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" class="form-select">
+                        @foreach (var s in statuses)
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                    <div class="form-text">Flow: registered → investigation → chargesheet → closed</div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="AssignedOfficer" class="form-label"></label>
+                    <select asp-for="AssignedOfficer" class="form-select">
+                        <option value="">-- Not assigned --</option>
+                        @foreach (var o in officers)
+                        {
+                            <option value="@o.User.Name">@o.User.Name (@o.BadgeNo, @o.Station.Name)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="AssignedOfficer" class="text-danger"></span>
+                    <div class="form-text">Assigning an officer starts an investigation for this FIR.</div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Note" class="form-label"></label>
+                    <textarea asp-for="Note" class="form-control" rows="4" placeholder="Write an investigation note — it will appear in the timeline"></textarea>
+                    <span asp-validation-for="Note" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-navy">Save Update</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+            </form>
+        </div>
+
+        @if (investigation != null)
+        {
+            <div class="card p-4 mt-3">
+                <h5 class="form-section-title"><i class="fa-solid fa-magnifying-glass text-warning"></i> Investigation (@investigation.Status)</h5>
+                <p class="mb-1">Officer: @investigation.Officer.User.Name (@investigation.Officer.BadgeNo)</p>
+                <p class="mb-2">Started: @investigation.StartDate.ToString("dd MMM yyyy")</p>
+                @if (investigation.Activities.Any())
+                {
+                    <ul>
+                        @foreach (var a in investigation.Activities.OrderBy(x => x.CreatedAt))
+                        {
+                            <li><strong>@a.ActivityType</strong> — @a.Notes <small class="text-muted">(@a.CreatedAt.ToString("dd MMM yyyy, hh:mm tt"), @a.CreatedBy)</small></li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted">No activities logged yet.</p>
+                }
+                <form asp-action="AddActivity" method="post" class="mt-2">
+                    <input type="hidden" name="InvestigationId" value="@investigation.Id" />
+                    <div class="row g-2">
+                        <div class="col-md-4"><input type="text" name="ActivityType" class="form-control" placeholder="Activity type" maxlength="100" required /></div>
+                        <div class="col-md-6"><input type="text" name="Notes" class="form-control" placeholder="Notes" required /></div>
+                        <div class="col-md-2"><button class="btn btn-navy w-100">Add</button></div>
+                    </div>
+                </form>
+            </div>
+        }
+
+        <div class="card p-4 mt-3">
+            <h5 class="form-section-title"><i class="fa-solid fa-user-xmark text-warning"></i> Suspects</h5>
+            @if (suspects.Any())
+            {
+                <ul>
+                    @foreach (var s in suspects)
+                    {
+                        <li>@s.Name @if (!string.IsNullOrWhiteSpace(s.Description)) { <span class="text-muted">— @s.Description</span> }</li>
+                    }
+                </ul>
+            }
+            <form asp-action="AddSuspect" method="post" class="row g-2">
+                <input type="hidden" name="FirId" value="@fir.Id" />
+                <div class="col-md-5"><input type="text" name="Name" class="form-control" placeholder="Suspect name" maxlength="150" required /></div>
+                <div class="col-md-5"><input type="text" name="Description" class="form-control" placeholder="Description (optional)" maxlength="500" /></div>
+                <div class="col-md-2"><button class="btn btn-navy w-100">Add</button></div>
+            </form>
+
+            <h5 class="form-section-title mt-3"><i class="fa-solid fa-eye text-warning"></i> Witnesses</h5>
+            @if (witnesses.Any())
+            {
+                <ul>
+                    @foreach (var w in witnesses)
+                    {
+                        <li>@w.Name — @w.Statement</li>
+                    }
+                </ul>
+            }
+            <form asp-action="AddWitness" method="post" class="row g-2">
+                <input type="hidden" name="FirId" value="@fir.Id" />
+                <div class="col-md-3"><input type="text" name="Name" class="form-control" placeholder="Witness name" maxlength="150" required /></div>
+                <div class="col-md-3"><input type="text" name="Phone" class="form-control" placeholder="Phone (optional)" maxlength="20" /></div>
+                <div class="col-md-4"><input type="text" name="Statement" class="form-control" placeholder="Statement" required /></div>
+                <div class="col-md-2"><button class="btn btn-navy w-100">Add</button></div>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h5 class="form-section-title">Current Details</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Complainant</dt><dd class="col-sm-8">@fir.ComplainantName</dd>
+                <dt class="col-sm-4">Crime</dt><dd class="col-sm-8">@fir.CrimeType</dd>
+                <dt class="col-sm-4">Station</dt><dd class="col-sm-8">@fir.StationName</dd>
+                <dt class="col-sm-4">Location</dt><dd class="col-sm-8">@fir.Location</dd>
+            </dl>
+            <h5 class="form-section-title">Timeline</h5>
+            @if (timeline.Count == 0)
+            {
+                <p class="text-muted">No updates.</p>
+            }
+            else
+            {
+                <ul class="timeline">
+                    @foreach (var u in timeline)
+                    {
+                        <li>
+                            <span class="badge badge-@u.NewStatus">@u.NewStatus</span>
+                            <div class="mt-1">@u.Remarks</div>
+                            <small class="text-muted">@u.UpdatedAt.ToString("dd MMM yyyy, hh:mm tt") @if (!string.IsNullOrWhiteSpace(u.UpdatedBy)) { <span>• @u.UpdatedBy</span> }</small>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

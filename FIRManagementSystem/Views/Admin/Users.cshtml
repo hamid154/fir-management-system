@@ -1,0 +1,43 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Users";
+}
+<h2 class="mb-3"><i class="fa-solid fa-users text-warning"></i> Users</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="role" class="form-select" onchange="this.form.submit()">
+            <option value="">All roles</option>
+            @foreach (var r in new[] { "citizen", "officer", "admin" })
+            {
+                <option value="@r" selected="@(ViewBag.Role == r ? "selected" : null)">@r</option>
+            }
+        </select>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">No user found.</div>
+}
+else
+{
+    <div class="card p-3">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@u.Name</td>
+                        <td>@u.Email</td>
+                        <td>@u.Phone</td>
+                        <td><span class="badge bg-secondary">@u.Role</span></td>
+                        <td>@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">Back to Admin</a>

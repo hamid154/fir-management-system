@@ -1,0 +1,174 @@
+@model AdminDashboardVm
+@{
+    ViewData["Title"] = "Admin";
+}
+<div class="page-head mb-3 fade-up">
+    <div>
+        <h2><i class="fa-solid fa-gear text-warning"></i> Admin Panel</h2>
+        <p class="page-sub">Stations, users, officers, complaints and reports — everything under your control.</p>
+    </div>
+    <a asp-action="Reports" class="btn btn-warning"><i class="fa-solid fa-chart-line"></i> Reports</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-total p-3 fade-up" style="--d:.05s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.TotalFirs">@Model.TotalFirs</div><div class="stat-label">Total FIRs</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-folder-open"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-pending p-3 fade-up" style="--d:.12s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.PendingComplaints">@Model.PendingComplaints</div><div class="stat-label">Pending Complaints</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-inbox"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-invest p-3 fade-up" style="--d:.19s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.ActiveInvestigations">@Model.ActiveInvestigations</div><div class="stat-label">Active Investigations</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-magnifying-glass"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-closed p-3 fade-up" style="--d:.26s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.ClosedCases">@Model.ClosedCases</div><div class="stat-label">Closed Cases</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-total p-3 fade-up" style="--d:.3s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.TotalCitizens">@Model.TotalCitizens</div><div class="stat-label">Total Citizens</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-users"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-invest p-3 fade-up" style="--d:.34s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.TotalOfficers">@Model.TotalOfficers</div><div class="stat-label">Total Officers</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-user-shield"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-pending p-3 fade-up" style="--d:.38s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.RegisteredFirs">@Model.RegisteredFirs</div><div class="stat-label">Registered FIRs</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-file-lines"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-closed p-3 fade-up" style="--d:.42s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.CompletedInvestigations">@Model.CompletedInvestigations</div><div class="stat-label">Completed Investigations</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-flag-checkered"></i></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-4 fade-up" style="--d:.1s">
+            <h5>FIRs — Last 6 Months</h5>
+            <canvas id="chartMonthly" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 fade-up" style="--d:.16s">
+            <h5>FIRs by Crime Category</h5>
+            <canvas id="chartCategory" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 fade-up" style="--d:.22s">
+            <h5>FIRs by Status</h5>
+            <canvas id="chartStatus" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card p-4 fade-up" style="--d:.1s">
+            <h5><i class="fa-solid fa-clock text-warning"></i> Recent Activity</h5>
+            @if (Model.RecentActivities.Count == 0)
+            {
+                <p class="text-muted mb-0">No activity yet.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var a in Model.RecentActivities)
+                    {
+                        <li class="list-group-item px-0">
+                            <small class="text-muted">@a.When.ToString("dd MMM yyyy, hh:mm tt")</small>
+                            <div>@a.Text</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-4 card-lift fade-up" style="--d:.16s">
+            <span class="icon-chip-lg"><i class="fa-solid fa-building-shield"></i></span>
+            <h5>Police Stations</h5>
+            <p class="text-muted">Add / edit / delete stations.</p>
+            <a asp-action="Stations" class="btn btn-navy">Manage Stations</a>
+        </div>
+        <div class="card p-4 card-lift fade-up mt-3" style="--d:.22s">
+            <span class="icon-chip-lg"><i class="fa-solid fa-users"></i></span>
+            <h5>Users &amp; Officers</h5>
+            <p class="text-muted">List of citizens, officers and admins.</p>
+            <a asp-action="Users" class="btn btn-navy">View Users</a>
+            <a asp-action="Officers" class="btn btn-outline-secondary">Manage Officers</a>
+        </div>
+        <div class="card p-4 card-lift fade-up mt-3" style="--d:.28s">
+            <span class="icon-chip-lg"><i class="fa-solid fa-inbox"></i></span>
+            <h5>Complaints</h5>
+            <p class="text-muted">Review complaints and register FIRs from them.</p>
+            <a asp-controller="Complaints" asp-action="Index" class="btn btn-navy">Review Complaints</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            var months = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthLabels));
+            var monthCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthCounts));
+            var catLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryLabels));
+            var catCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryCounts));
+            var statusLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusLabels));
+            var statusCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusCounts));
+
+            new Chart(document.getElementById('chartMonthly'), {
+                type: 'bar',
+                data: { labels: months, datasets: [{ label: 'FIRs', data: monthCounts, backgroundColor: '#14264c' }] },
+                options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+            });
+            new Chart(document.getElementById('chartCategory'), {
+                type: 'pie',
+                data: { labels: catLabels, datasets: [{ data: catCounts, backgroundColor: ['#0b1f3a', '#14264c', '#f0b429', '#2e5aa8', '#7a9cc6', '#c98a2b', '#5b7fa6', '#8a6d3b', '#3d5a80', '#a8b8d0'] }] },
+                options: { responsive: true }
+            });
+            new Chart(document.getElementById('chartStatus'), {
+                type: 'doughnut',
+                data: { labels: statusLabels, datasets: [{ data: statusCounts, backgroundColor: ['#14264c', '#f0b429', '#2e5aa8', '#28a745'] }] },
+                options: { responsive: true }
+            });
+        })();
+    </script>
+}

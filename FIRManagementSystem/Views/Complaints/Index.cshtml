@@ -1,0 +1,68 @@
+@model List<Complaint>
+@{
+    ViewData["Title"] = "My Complaints";
+    var statuses = (string[])ViewBag.ReviewStatuses;
+    bool isStaff = User.IsInRole("officer") || User.IsInRole("admin");
+}
+<div class="page-head mb-3 fade-up">
+    <div>
+        <h2><i class="fa-solid fa-inbox text-warning"></i> @(isStaff ? "All Complaints" : "My Complaints")</h2>
+        <p class="page-sub">@Model.Count complaint@(Model.Count == 1 ? "" : "s") found.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-warning"><i class="fa-solid fa-file-circle-plus"></i> New Complaint</a>
+</div>
+
+<form method="get" class="filter-card p-3 mb-3 fade-up" style="--d:.08s">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select name="reviewStatus" class="form-select">
+                <option value="">All statuses</option>
+                @foreach (var s in statuses)
+                {
+                    <option value="@s" selected="@(ViewBag.ReviewStatus == s ? "selected" : null)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search: reference no., location, description..." />
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-navy w-100">Filter</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info fade-up" style="--d:.12s"><i class="fa-solid fa-circle-info"></i> No complaints found. File the first complaint.</div>
+}
+else
+{
+    <div class="card p-3 table-card fade-up" style="--d:.12s">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Reference</th><th>Crime</th><th>Station</th><th>Incident Date</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@c.ReferenceNumber</td>
+                            <td>@c.CrimeCategory?.Name</td>
+                            <td>@c.PoliceStation?.Name</td>
+                            <td>@c.IncidentDate.ToString("dd MMM yyyy")</td>
+                            <td>@c.SubmittedAt.ToString("dd MMM yyyy")</td>
+                            <td><span class="badge bg-secondary">@c.ReviewStatus</span></td>
+                            <td class="text-nowrap">
+                                <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                                @if (isStaff && (c.ReviewStatus == "Submitted" || c.ReviewStatus == "Under Review"))
+                                {
+                                    <a asp-action="Review" asp-route-id="@c.Id" class="btn btn-sm btn-navy">Review</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

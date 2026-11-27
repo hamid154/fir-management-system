@@ -1,0 +1,158 @@
+@model DashboardVm
+@{
+    ViewData["Title"] = "Dashboard";
+    string role = User.IsInRole("admin") ? "Admin" : User.IsInRole("officer") ? "Officer" : "Citizen";
+}
+
+@* Hero strip — welcome + role *@
+<div class="hero p-4 mb-4 fade-up">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
+        <div>
+            <h2 class="mb-1"><i class="fa-solid fa-gauge text-warning"></i> Dashboard</h2>
+            <p class="hero-sub mb-0">Welcome back, <strong class="text-white">@User.Identity!.Name</strong> — live crime statistics from the database. File an FIR and the numbers move.</p>
+        </div>
+        <span class="hero-chip"><i class="fa-solid fa-circle-user"></i> @role</span>
+    </div>
+</div>
+
+@* Quick Track — posts to FIRs/Track (no login needed) *@
+<div class="card p-3 mb-4 fade-up" style="--d:.08s">
+    <form asp-controller="FIRs" asp-action="Track" method="post" class="row g-2 align-items-end">
+        @Html.AntiForgeryToken()
+        <div class="col-md-8">
+            <label class="form-label fw-bold mb-1"><i class="fa-solid fa-magnifying-glass text-warning"></i> Track FIR Status</label>
+            <input name="firNumber" class="form-control track-input" placeholder="e.g. FIR/2026/0001" required />
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-navy w-100" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Track</button>
+        </div>
+    </form>
+    <small class="text-muted">No login needed — anyone can track with the FIR number. Try: FIR/2026/0001</small>
+</div>
+
+@if (Model.TotalFirs == 0)
+{
+    <div class="alert alert-info fade-up" style="--d:.12s">
+        <h5 class="mb-1"><i class="fa-solid fa-circle-info"></i> No FIR has been registered yet.</h5>
+        <p class="mb-2">As soon as FIRs come in, this dashboard will fill up on its own — status, crime type, station and monthly trend.</p>
+        <a asp-controller="Complaints" asp-action="Create" class="btn btn-navy"><i class="fa-solid fa-file-circle-plus"></i> File the First Complaint</a>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-total p-3 fade-up" style="--d:.05s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.TotalFirs">@Model.TotalFirs</div><div class="stat-label">Total FIRs</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-folder-open"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-pending p-3 fade-up" style="--d:.12s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.Registered">@Model.Registered</div><div class="stat-label">Registered</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-file-circle-plus"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-invest p-3 fade-up" style="--d:.19s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.UnderInvestigation">@Model.UnderInvestigation</div><div class="stat-label">Under Investigation</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-magnifying-glass"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-closed p-3 fade-up" style="--d:.26s">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="num" data-count="@Model.Closed">@Model.Closed</div><div class="stat-label">Closed (@Model.ClearanceRate% clearance)</div></div>
+                <span class="icon-chip"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.TotalFirs > 0)
+{
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card p-3 card-lift fade-up" style="--d:.1s">
+                <h5 class="form-section-title"><i class="fa-solid fa-chart-simple text-warning"></i> Status Breakdown</h5>
+                @foreach (var row in Model.ByStatus)
+                {
+                    int pct = Model.TotalFirs == 0 ? 0 : (int)Math.Round(row.Count * 100.0 / Model.TotalFirs);
+                    <div class="stat-bar">
+                        <div class="stat-bar-head"><span>@row.Name</span><span class="count">@row.Count (@pct%)</span></div>
+                        <div class="track"><div class="fill fill-@row.Name" style="width:@pct%" data-w="@pct"></div></div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 card-lift fade-up" style="--d:.16s">
+                <h5 class="form-section-title"><i class="fa-solid fa-scale-balanced text-warning"></i> Crime Type (Top 10)</h5>
+                <table class="table table-sm mb-0">
+                    @foreach (var row in Model.ByCrimeType)
+                    {
+                        <tr>
+                            <td>@row.Name</td>
+                            <td class="text-end fw-bold">@row.Count</td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 card-lift fade-up" style="--d:.22s">
+                <h5 class="form-section-title"><i class="fa-solid fa-building-shield text-warning"></i> Station-wise</h5>
+                <table class="table table-sm mb-0">
+                    @foreach (var row in Model.ByStation)
+                    {
+                        <tr>
+                            <td>@row.Name</td>
+                            <td class="text-end fw-bold">@row.Count</td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-md-6">
+            <div class="card p-3 card-lift fade-up" style="--d:.28s">
+                <h5 class="form-section-title"><i class="fa-solid fa-calendar-days text-warning"></i> Monthly Trend (last 6 months)</h5>
+                <table class="table table-sm mb-0">
+                    @foreach (var row in Model.ByMonth)
+                    {
+                        <tr>
+                            <td>@row.Name</td>
+                            <td class="text-end fw-bold">@row.Count</td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3 table-card card-lift fade-up" style="--d:.34s">
+                <h5 class="form-section-title"><i class="fa-solid fa-clock-rotate-left text-warning"></i> Recent FIRs</h5>
+                <table class="table table-sm table-hover mb-0">
+                    <thead><tr><th>FIR No.</th><th>Crime</th><th>Station</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (var f in Model.RecentFirs)
+                        {
+                            <tr>
+                                <td><a asp-controller="FIRs" asp-action="Details" asp-route-id="@f.Id" class="fw-bold text-decoration-none">@f.FIRNumber</a></td>
+                                <td>@f.CrimeType</td>
+                                <td>@f.StationName</td>
+                                <td><span class="badge badge-@f.Status">@f.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

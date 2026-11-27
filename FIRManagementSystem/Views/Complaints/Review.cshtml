@@ -1,0 +1,33 @@
+@model ComplaintReviewVm
+@{
+    ViewData["Title"] = "Review Complaint";
+}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 fade-up">
+            <h3 class="mb-1"><i class="fa-solid fa-clipboard-check text-warning"></i> Review Complaint</h3>
+            <p class="text-muted">Review sets the complaint to <strong>Under Review</strong> or <strong>Rejected</strong>. Registering an FIR is a separate step from the complaint details page — review alone never creates an FIR.</p>
+            <form asp-action="Review" method="post">
+                <input type="hidden" asp-for="ComplaintId" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                <div class="mb-3">
+                    <label asp-for="ReviewStatus" class="form-label"></label>
+                    <select asp-for="ReviewStatus" class="form-select">
+                        <option value="Under Review">Under Review</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                    <span asp-validation-for="ReviewStatus" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Note" class="form-label"></label>
+                    <textarea asp-for="Note" class="form-control" rows="3" placeholder="Note to the citizen (optional)"></textarea>
+                </div>
+                <button type="submit" class="btn btn-navy">Save Review</button>
+                <a asp-action="Details" asp-route-id="@Model.ComplaintId" class="btn btn-outline-secondary">Back</a>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

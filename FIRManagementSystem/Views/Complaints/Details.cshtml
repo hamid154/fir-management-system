@@ -1,0 +1,71 @@
+@model Complaint
+@{
+    ViewData["Title"] = "Complaint " + Model.ReferenceNumber;
+    bool isStaff = User.IsInRole("officer") || User.IsInRole("admin");
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 fade-up">
+    <h2 class="mb-0"><i class="fa-solid fa-inbox text-warning"></i> Complaint @Model.ReferenceNumber</h2>
+    <span class="badge bg-secondary fs-6">@Model.ReviewStatus</span>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="card p-4 fade-up" style="--d:.08s">
+            <h5 class="form-section-title"><i class="fa-solid fa-user text-warning"></i> Citizen</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Name</dt><dd class="col-sm-8">@Model.Citizen.Name</dd>
+                <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">@Model.Citizen.Phone</dd>
+            </dl>
+            <h5 class="form-section-title"><i class="fa-solid fa-location-dot text-warning"></i> Incident</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Date / Time</dt><dd class="col-sm-8">@Model.IncidentDate.ToString("dd MMM yyyy") @Model.IncidentTime</dd>
+                <dt class="col-sm-4">Location</dt><dd class="col-sm-8">@Model.IncidentLocation</dd>
+                <dt class="col-sm-4">Station</dt><dd class="col-sm-8">@Model.PoliceStation?.Name</dd>
+                <dt class="col-sm-4">Crime Category</dt><dd class="col-sm-8">@Model.CrimeCategory?.Name</dd>
+                <dt class="col-sm-4">Description</dt><dd class="col-sm-8">@Model.Description</dd>
+                @if (!string.IsNullOrWhiteSpace(Model.SuspectInfo))
+                {
+                    <dt class="col-sm-4">Suspect Info</dt><dd class="col-sm-8">@Model.SuspectInfo</dd>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.WitnessInfo))
+                {
+                    <dt class="col-sm-4">Witness Info</dt><dd class="col-sm-8">@Model.WitnessInfo</dd>
+                }
+                <dt class="col-sm-4">Submitted</dt><dd class="col-sm-8">@Model.SubmittedAt.ToString("dd MMM yyyy, hh:mm tt")</dd>
+                @if (Model.RegisteredFIR != null)
+                {
+                    <dt class="col-sm-4">Registered FIR</dt><dd class="col-sm-8"><a asp-controller="FIRs" asp-action="Details" asp-route-id="@Model.RegisteredFIR.Id">@Model.RegisteredFIR.FIRNumber</a></dd>
+                }
+            </dl>
+
+            <h5 class="form-section-title"><i class="fa-solid fa-paperclip text-warning"></i> Evidence</h5>
+            @if (Model.Evidence.Any())
+            {
+                <ul class="mb-0">
+                    @foreach (var e in Model.Evidence)
+                    {
+                        <li><a asp-controller="Evidence" asp-action="Download" asp-route-id="@e.Id">@e.FileName</a> <span class="text-muted">(@(e.FileSize / 1024) KB, @e.UploadedAt.ToString("dd MMM yyyy"))</span></li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No evidence uploaded.</p>
+            }
+
+            <div class="mt-3">
+                <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+                @if (isStaff && (Model.ReviewStatus == "Submitted" || Model.ReviewStatus == "Under Review"))
+                {
+                    <a asp-action="Review" asp-route-id="@Model.Id" class="btn btn-navy">Review</a>
+                }
+                @if (isStaff && (Model.ReviewStatus == "Submitted" || Model.ReviewStatus == "Under Review"))
+                {
+                    <form asp-action="RegisterFIR" asp-route-id="@Model.Id" method="post" class="d-inline" data-confirm="Register an FIR from complaint @Model.ReferenceNumber? This cannot be undone.">
+                        <button type="submit" class="btn btn-warning"><i class="fa-solid fa-file-circle-plus"></i> Register FIR</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","routes":[{"dest":"app","src":"/(.*)"}],"services":[{"entrypoint":"Dockerfile.vercel","name":"app","root":".","runtime":"container"}]}

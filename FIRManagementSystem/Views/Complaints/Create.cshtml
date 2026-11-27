@@ -1,0 +1,83 @@
+@model ComplaintCreateVm
+@{
+    ViewData["Title"] = "File Complaint";
+    var stations = (List<PoliceStation>)ViewBag.Stations;
+    var categories = (List<CrimeCategory>)ViewBag.Categories;
+}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4 fade-up">
+            <h3 class="mb-1"><i class="fa-solid fa-file-circle-plus text-warning"></i> File a Complaint</h3>
+            <p class="text-muted">Your complaint is reviewed by the police first. An FIR is registered only after review — a complaint never becomes an FIR automatically. You will get a reference number (e.g. CMP/2026/0001) to track it.</p>
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="IncidentDate" class="form-label"></label>
+                        <input asp-for="IncidentDate" type="date" class="form-control" />
+                        <span asp-validation-for="IncidentDate" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="IncidentTime" class="form-label"></label>
+                        <input asp-for="IncidentTime" class="form-control" placeholder="e.g. 10:30 PM" />
+                        <span asp-validation-for="IncidentTime" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-12">
+                        <label asp-for="IncidentLocation" class="form-label"></label>
+                        <input asp-for="IncidentLocation" class="form-control" placeholder="Where did it happen?" />
+                        <span asp-validation-for="IncidentLocation" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PoliceStationId" class="form-label"></label>
+                        <select asp-for="PoliceStationId" class="form-select">
+                            <option value="">-- Select Station --</option>
+                            @foreach (var s in stations)
+                            {
+                                <option value="@s.Id">@s.Name (@s.Area)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="PoliceStationId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CrimeCategoryId" class="form-label"></label>
+                        <select asp-for="CrimeCategoryId" class="form-select">
+                            <option value="">-- Select Crime Category --</option>
+                            @foreach (var c in categories)
+                            {
+                                <option value="@c.Id">@c.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CrimeCategoryId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-12">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Describe what happened in detail"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SuspectInfo" class="form-label"></label>
+                        <textarea asp-for="SuspectInfo" class="form-control" rows="2" placeholder="Anything known about the suspect (optional)"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="WitnessInfo" class="form-label"></label>
+                        <textarea asp-for="WitnessInfo" class="form-control" rows="2" placeholder="Witness names / details (optional)"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="EvidenceFile" class="form-label"></label>
+                        <input asp-for="EvidenceFile" type="file" class="form-control" />
+                        <span asp-validation-for="EvidenceFile" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="EvidenceDescription" class="form-label"></label>
+                        <input asp-for="EvidenceDescription" class="form-control" placeholder="What does the file show? (optional)" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-navy mt-3"><i class="fa-solid fa-paper-plane"></i> Submit Complaint</button>
+                <a asp-action="Index" class="btn btn-outline-secondary mt-3">My Complaints</a>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

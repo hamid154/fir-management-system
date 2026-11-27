@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FIRManagementSystem</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    NOTE: Microsoft.AspNetCore.Mvc is NOT referenced as a NuGet package here
+    on purpose. In .NET 8 it ships inside the ASP.NET Core shared framework
+    (Microsoft.NET.Sdk.Web already references it), so the app uses MVC
+    without any extra package. The old Microsoft.AspNetCore.Mvc 2.2.0 package
+    must NOT be added — it conflicts with the shared framework and breaks
+    the build (duplicate Controller / IActionResult types).
+  -->
+
+  <!--
+    Database: EF Core InMemory — the app runs with NO SQL Server installed.
+    The Relational package is only here so the model code (check constraints,
+    SQL defaults) still compiles — it talks to no server.
+    For production, swap the InMemory package back to
+    Microsoft.EntityFrameworkCore.SqlServer and set the connection string
+    in appsettings.json (see Program.cs).
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="QuestPDF" Version="2024.10.3" />
+  </ItemGroup>
+
+</Project>
